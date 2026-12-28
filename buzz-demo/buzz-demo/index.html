@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buzz and beep</title>
+<style>
+  :root { --bg:#eef0f7; --ink:#171a3a; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#171a3a; --ink:#eef0f7; } }
+  body { margin:0; min-height:100vh; background:var(--bg); color:var(--ink);
+         font:1rem/1.5 system-ui, sans-serif; }
+  main { max-width:26rem; margin:auto; padding:1.5rem 1rem; }
+  h1 { font-size:2rem; margin:0 0 1rem; }
+  .pads { display:grid; grid-template-columns:1fr 1fr; gap:.75rem; margin:1rem 0; }
+  button { font:600 1.2rem system-ui, sans-serif; border:0; border-radius:1rem;
+           padding:1rem; color:#171a3a; touch-action:manipulation; }
+  button:active { transform:scale(.95); }
+  button:focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
+  .pads button { aspect-ratio:1; }
+  [data-play=tap] { background:#8fd3ff; }
+  [data-play=success] { background:#8ce6a8; }
+  [data-play=error] { background:#ff9d8a; }
+  [data-play=alarm] { background:#ffd447; }
+  #stop { width:100%; background:#c9cbe0; }
+  label { display:inline-block; margin-right:1.5rem; padding:.5rem 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Buzz and beep</h1>
+  <label><input type="checkbox" id="snd" checked> Sound</label>
+  <label><input type="checkbox" id="vib" checked> Vibration</label>
+  <div class="pads">
+    <button data-play="tap">Tap</button>
+    <button data-play="success">Success</button>
+    <button data-play="error">Error</button>
+    <button data-play="alarm">Alarm</button>
+  </div>
+  <button id="stop">Stop vibration</button>
+  <p id="status" role="status"></p>
+</main>
+<script src="feedback.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  if (!Feedback.canVibrate) $("status").textContent =
+    "This browser doesn’t support vibration. Sound still works.";
+
+  document.querySelectorAll("[data-play]").forEach((btn) =>
+    btn.addEventListener("click", () =>
+      Feedback.play(btn.dataset.play, {
+        useSound: $("snd").checked,
+        useVibration: $("vib").checked,
+      })));
+
+  $("stop").addEventListener("click", Feedback.stopVibration);
+</script>
+</body>
+</html>
