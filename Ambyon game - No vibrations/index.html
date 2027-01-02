@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Scene</title>
+  <link href="https://fonts.googleapis.com/css2?family=Jersey+10&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="screen">
+
+    <svg class="cloud cloud--left" viewBox="44 168 314 108" aria-hidden="true">
+      <circle cx="87" cy="233" r="43"/>
+      <circle cx="162" cy="217" r="49"/>
+      <circle cx="192" cy="210" r="32"/>
+      <ellipse cx="258" cy="230" rx="60" ry="52"/>
+      <circle cx="324" cy="242" r="34"/>
+      <rect x="70" y="225" width="255" height="51"/>
+    </svg>
+
+    <svg class="cloud cloud--right" viewBox="460 90 314 108" aria-hidden="true">
+      <circle cx="494" cy="164" r="34"/>
+      <ellipse cx="560" cy="150" rx="62" ry="50"/>
+      <circle cx="628" cy="134" r="34"/>
+      <circle cx="688" cy="140" r="50"/>
+      <circle cx="731" cy="155" r="43"/>
+      <rect x="494" y="145" width="249" height="53"/>
+    </svg>
+
+    <div class="stage">
+      <time class="clock">08:57</time>
+
+      <div class="scene">
+        <!-- The frame has the same shape as the png, so the buttons
+             stay on the circles at every screen size -->
+        <div class="scene__frame">
+          <img class="scene__image" src="images/1..png" alt="Scenario">
+          <div class="scene__buttons"></div>
+        </div>
+      </div>
+    </div>
+
+    <svg class="cloud-bank" viewBox="0 1470 804 278" preserveAspectRatio="none" aria-hidden="true">
+      <circle cx="-30" cy="1690" r="152"/>
+      <ellipse cx="130" cy="1665" rx="95" ry="60"/>
+      <ellipse cx="225" cy="1705" rx="92" ry="58"/>
+      <ellipse cx="330" cy="1745" rx="100" ry="60"/>
+      <circle cx="464" cy="1762" r="78"/>
+      <circle cx="555" cy="1708" r="80"/>
+      <circle cx="635" cy="1648" r="80"/>
+      <circle cx="795" cy="1620" r="150"/>
+      <rect x="0" y="1710" width="804" height="38"/>
+    </svg>
+
+  </main>
+
+  <script src="scenarios.js"></script>
+  <script>
+    const START = "1..png";
+    const TEST_PAGE = "https://www.wikipedia.org/";
+    const WIDTH = 954, HEIGHT = 1479;   // size of every picture
+
+    const frame = document.querySelector(".scene__frame");
+    const image = document.querySelector(".scene__image");
+    const layer = document.querySelector(".scene__buttons");
+
+    // index.html?debug shows the buttons in red
+    // index.html?debug#8.2.1.png jumps straight to one picture
+    if (location.search.includes("debug")) frame.classList.add("debug");
+
+    const WAIT = 1000;   // milliseconds on the last picture of a scene
+    let timer;
+
+    function show(name) {
+      const scene = SCENARIOS[name];
+      const hasButtons = Array.isArray(scene);
+      clearTimeout(timer);
+
+      // start counting once the picture is actually on screen
+      image.onload = hasButtons ? null : () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => go(scene.url), WAIT);
+      };
+      image.src = "images/" + name;
+
+      layer.replaceChildren(...(hasButtons ? scene : []).map((b, i) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "hotspot";
+        button.setAttribute("aria-label", "Choice " + (i + 1));
+        button.style.left = (b.x / WIDTH * 100) + "%";
+        button.style.top = (b.y / HEIGHT * 100) + "%";
+        button.style.width = (b.size / WIDTH * 100) + "%";
+        button.addEventListener("click", () => go(b.url));
+        return button;
+      }));
+    }
+
+    function go(url) {
+      if (url in SCENARIOS) show(url);
+      else window.location.href = url || TEST_PAGE;
+    }
+
+    const wanted = decodeURIComponent(location.hash.slice(1));
+    show(wanted in SCENARIOS ? wanted : START);
+  </script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* One design pixel of the 402 x 874 iPhone 17 frame,
+     scaled to whichever screen side is tighter. */
+  --u: min(100vw / 402, 100vh / 874);
+
+  --sky: #c8fffc;
+  --cloud: #ffffff;
+  --scene: #979797;
+  --clock-bg: #000000;
+  --clock-text: #ff7070;
+}
+
+/* Use the visible height on phones, ignoring the browser toolbars */
+@supports (height: 100dvh) {
+  :root { --u: min(100vw / 402, 100dvh / 874); }
+}
+
+body { background: var(--sky); }
+
+.screen {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;   /* keeps the grey box in the middle */
+}
+
+/* ---------- Clouds ---------- */
+.cloud,
+.cloud-bank {
+  position: absolute;
+  display: block;
+  fill: var(--cloud);
+  pointer-events: none;
+}
+
+.cloud { width: calc(157 * var(--u)); height: calc(54 * var(--u)); }
+.cloud--left  { top: 9.61%;  left: 5.47%; }
+.cloud--right { top: 5.15%;  right: 3.73%; }
+
+.cloud-bank {
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: calc(139 * var(--u));
+}
+
+/* ---------- Clock + grey box ---------- */
+.stage {
+  position: relative;
+  width: calc(337 * var(--u));
+  height: calc(515 * var(--u));
+}
+
+.clock {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 5 * var(--u));
+  min-width: calc(72 * var(--u));
+  padding: 0 calc(4 * var(--u));
+  white-space: nowrap;
+  height: calc(32 * var(--u));
+  display: grid;
+  place-items: center;
+  background: var(--clock-bg);
+  color: var(--clock-text);
+  font-family: "Jersey 10", monospace;
+  font-size: calc(30 * var(--u));
+  line-height: 1;
+}
+
+.scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--scene);
+}
+
+/* Largest frame with the png's shape that fits the box, centred */
+.scene { display: grid; place-items: center; }
+
+.scene__frame {
+  --w: 636;
+  --h: 986;
+  position: relative;
+  width: min(337 * var(--u), 515 * var(--u) * var(--w) / var(--h));
+  aspect-ratio: var(--w) / var(--h);
+}
+
+.scene__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.scene__buttons { position: absolute; inset: 0; }
+
+/* Invisible buttons */
+.hotspot {
+  position: absolute;
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Tap area a bit bigger than the drawn circle, easier for thumbs */
+.hotspot::before {
+  content: "";
+  position: absolute;
+  inset: -25%;
+  border-radius: 50%;
+}
+
+.hotspot:focus:not(:focus-visible) { outline: none; }
+.debug .hotspot { background: rgb(255 0 0 / 0.45); }
